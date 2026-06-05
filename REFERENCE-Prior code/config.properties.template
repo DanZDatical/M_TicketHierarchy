@@ -1,0 +1,11 @@
+# Jira Configuration File
+# Fill in the values below to connect to your Jira instance
+
+# Your Jira instance URL (e.g., https://your-company.atlassian.net)
+jira.url=
+
+# Your Jira API token (create one at: https://id.atlassian.com/manage-profile/security/api-tokens)
+jira.token=
+
+# Your Jira account email
+jira.email=

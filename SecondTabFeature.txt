@@ -1,0 +1,52 @@
+
+We are going to move the display to a tabular interface
+
+The left nav will stay the same - as will the data
+The difference will be in the display of the data on the rest of the page
+There will be two tabs - "Overview" and "Progress"
+The "Overview" tab will be the default when the application opens
+
+The existing hierarchical view will be on the Overview tab
+It will work exactly as it does now
+
+The Progress tab will be new behavior to display the data
+The Progress tab will have a tabular display of the work tickets
+
+The rows will be organized so that the left-most column will be listed:
+Initiaives will be in bold blue text
+Parent Epics will be orange text
+Work Epics will be purple text
+The work tickets for the work epic will then be listed
+
+
+For WORK TICKETS - There will be 8 data columns that will display story points depending on the state of each ticket in a row - listed from left to right:
+The first column will be "Product" - it will display the story points of the ticket if it is in a state of "Backlog" or "Discovery"
+The second column will be "Sizing" - it will display the story points of the ticket if it is in a state of "Ready to Size"
+The third column will be "Active" - it will display the story points of the ticket if it is in a state of "Active"
+The fourth column will be "Development" - it will display the story points of the ticket if it is in a state of "Development" or "Code Review"
+The fifth column will be "QA" - it will display the story points of the ticket if it is in a state of "Ready for Test" or "Test" or "Ready to Merge"
+The sixth column will be "Docs" - it will display the story points of the ticket if it is from the PD project - AND is not in a state of "Done" or "Resolved"
+The seventh column will be "Done" - it will display the story points of the ticket if it is in a state of "Done" or "Resolved"
+The eighth column will be called "Total" - it will only be blank
+
+
+For WORK EPICS - There will be 8 data columns that will display story points depending on the state of each ticket in a row - listed from left to right:
+The first column will be "Product" - it will display the sum of the story points of its child work tickets that are in a state of "Backlog" or "Discovery"
+The second column will be "Sizing" - it will display the sum of the story points of its child work tickets that are in a state of "Ready to Size"
+The third column will be "Active" - it will display the sum of the story points of its child work tickets that are in a state of "Active"
+The fourth column will be "Development" - it will display the sum of the story points of its child work tickets that are in a state of "Development" or "Code Review"
+The fifth column will be "QA" - it will display the sum of the story points of its child work tickets that are in a state of "Ready for Test" or "Test" or "Ready to Merge"
+The sixth column will be "Docs" - it will display the sum of the story points of its child work tickets that are from the PD project - AND are not in a state of "Done" or "Resolved"
+The seventh column will be "Done" - it will display the sum of the story points of its child work tickets that are in a state of "Done" or "Resolved"
+The eighth column will be called "Total" - it will display the total of all of the story points displayed in the columns on the row associated with its record
+
+Horizontal scroll should be enabled
+
+
+When switching tabs:
+When the user switches to the Progress tab from the Overview tab, the data already pulled based on left nave pane will be displayed in the new tab without requerying Jira
+When the user switches to the Overview tab from the Progress tab, the data already pulled based on left nave pane will be displayed in the new tab without requerying Jira
+
+Changing the left nav information:
+changes the data and will refresh the display of whichiver tab the user is currently viewing 
+the user can then switch tabs as desired moving forward

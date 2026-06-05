@@ -1,0 +1,13 @@
+We are going to add an additional tab to the application
+This tab will be called "Report"
+The left nav pane will not be modified
+
+When a user changes the values on the left nav pane, the data is refreshed
+
+When switching tabs, the data already pulled should be reused and NOT refreshed
+
+Review the example report in HTML format at ./REFERENCE-report_example/Liquibase_5.2_Release_Status.html 
+The data presentation on this new tab should mimic this report's presentation as much as possible
+
+During the design phase, identify gaps in the data between what we have and what would completely recreate the report
+We may or may not change the data retrieval, but such a decision must be approved

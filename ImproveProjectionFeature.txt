@@ -1,0 +1,31 @@
+we are actually going to simplify things a bit for the baseline velocity calculation
+  If the project is DAT, then the dropdown will be hard-coded to include the following sprints:
+  Liquibase Sprint 113
+  Liquibase Sprint 114
+  Liquibase Sprint 115
+  Liquibase Sprint 116
+  Liquibase Sprint 117
+  Liquibase Sprint 119
+  Liquibase Sprint 120
+  The default for the start will be 113 and the default for the end will be 120
+  The velocity for DAT will be calculated and stored in a DAT-specific line in the VelocityCache.properties file on next run of the app using
+  these defaults
+  If the tab is used to show velocity for the DAT project, it should use the stored values on subsequent usages of the app without recalculation
+
+  If the project is INT, then the dropdown will be hard-coded to include the following sprints:
+    INT Sprint 113
+    INT Sprint 114
+    INT Sprint 115
+    INT Sprint 116
+    INT Sprint 117
+    INT Sprint 119
+    INT Sprint 120
+    The default for the start will be 113 and the default for the end will be 120
+    The velocity for INT will be calculated and stored in an INT-specific line on next run of the app using these defaults
+    If the tab is used to show velocity for the INT project, it should use the stored values on subsequent usages of the app
+    without recalculation
+
+  If the project is other than INT or DAT, then the app should attempt to derive the sprints the way it does today
+
+  If more than one project is selected, the "Projection" tab should grey out and have a message in the middle in medium-large font saying
+  "Multiple Projects not supported for Projection"

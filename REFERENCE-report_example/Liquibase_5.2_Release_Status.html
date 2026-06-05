@@ -1,0 +1,3320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Liquibase 5.2 Release Status</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.5; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+    .header { background: linear-gradient(135deg, #1e293b, #334155); color: #fff; padding: 32px; border-radius: 12px; margin-bottom: 24px; }
+    .header h1 { font-size: 28px; margin-bottom: 8px; }
+    .header-meta { display: flex; gap: 24px; color: #94a3b8; font-size: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+    .header-meta a { color: #60a5fa; }
+    .progress-container { background: #475569; border-radius: 12px; height: 28px; overflow: hidden; position: relative; margin-top: 16px; }
+    .progress-fill { height: 100%; border-radius: 12px; display: flex; }
+    .progress-segment { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #fff; overflow: hidden; }
+    .legend { display: flex; gap: 16px; margin: 8px 0 0; flex-wrap: wrap; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #cbd5e1; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 24px; }
+    .kpi-card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); text-align: center; }
+    .kpi-card .kpi-value { font-size: 32px; font-weight: 700; }
+    .kpi-card .kpi-label { font-size: 13px; color: #64748b; margin-top: 4px; }
+    .kpi-card .kpi-pct { font-size: 14px; color: #94a3b8; }
+    .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+    .chart-card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .chart-card h3 { font-size: 16px; margin-bottom: 12px; color: #334155; }
+    .chart-wrapper { position: relative; height: 280px; }
+    .epic-section { background: #fff; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden; }
+    .epic-section summary { padding: 16px 20px; cursor: pointer; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .epic-section summary:hover { background: #f1f5f9; }
+    .epic-section summary::marker { color: #94a3b8; }
+    .badge { background: #e2e8f0; color: #475569; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 600; }
+    .phase-summary { font-size: 12px; color: #94a3b8; }
+    .items-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .items-table thead { position: sticky; top: 0; }
+    .items-table th { background: #f1f5f9; padding: 8px 12px; text-align: left; font-weight: 600; color: #475569; border-bottom: 2px solid #e2e8f0; }
+    .items-table td { padding: 8px 12px; border-bottom: 1px solid #f1f5f9; }
+    .items-table tr:nth-child(even) { background: #f8fafc; }
+    .items-table tr:hover { background: #eff6ff; }
+    .items-table a { color: #3b82f6; text-decoration: none; font-weight: 500; }
+    .items-table a:hover { text-decoration: underline; }
+    .section-title { font-size: 20px; font-weight: 700; color: #1e293b; margin: 32px 0 16px; }
+    .ref-section { margin-top: 32px; }
+    .ref-section summary { font-size: 16px; font-weight: 600; color: #64748b; cursor: pointer; padding: 12px 0; }
+    @media (max-width: 900px) {
+        .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+        .charts-grid { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+
+<div class="header">
+    <h1>Liquibase 5.2 Release Status</h1>
+    <div class="header-meta">
+        <span>Date: 2026-04-14</span>
+        <span>Total Work Items: <strong>269</strong> (excludes 85 Epics &amp; Initiatives)</span>
+        <a href="https://datical.atlassian.net/issues?jql=%22target%20version%5Bversion%20picker%20(multiple%20versions)%5D%22%20%3D%20%22Liquibase%205.2%22%20ORDER%20BY%20created%20DESC" target="_blank">View in Jira</a>
+    </div>
+    <div class="progress-container">
+        <div class="progress-fill">
+            <div class="progress-segment" style="width:54.6%;background:#22c55e;" title="Completed: 147">147</div>
+            <div class="progress-segment" style="width:26.0%;background:#3b82f6;" title="In Progress: 70">70</div>
+            <div class="progress-segment" style="width:8.2%;background:#f59e0b;" title="In QA: 22">22</div>
+            <div class="progress-segment" style="width:9.7%;background:#9ca3af;" title="Not Started: 26">26</div>
+            <div class="progress-segment" style="width:1.5%;background:#8b5cf6;" title="Other: 4"></div>
+        </div>
+    </div>
+    <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#22c55e;"></div>Completed (147)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#3b82f6;"></div>In Progress (70)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;"></div>In QA (22)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#9ca3af;"></div>Not Started (26)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#8b5cf6;"></div>Other (4)</div>
+    </div>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-value" style="color:#1e293b;">269</div><div class="kpi-label">Total Work Items</div></div>
+    <div class="kpi-card"><div class="kpi-value" style="color:#22c55e;">147</div><div class="kpi-label">Completed</div><div class="kpi-pct">54.6%</div></div>
+    <div class="kpi-card"><div class="kpi-value" style="color:#3b82f6;">70</div><div class="kpi-label">In Progress</div><div class="kpi-pct">26.0%</div></div>
+    <div class="kpi-card"><div class="kpi-value" style="color:#f59e0b;">22</div><div class="kpi-label">In QA</div><div class="kpi-pct">8.2%</div></div>
+    <div class="kpi-card"><div class="kpi-value" style="color:#9ca3af;">26</div><div class="kpi-label">Not Started</div><div class="kpi-pct">9.7%</div></div>
+</div>
+
+<div class="charts-grid">
+    <div class="chart-card"><h3>Phase Breakdown</h3><div class="chart-wrapper"><canvas id="phaseChart"></canvas></div></div>
+    <div class="chart-card"><h3>Status Breakdown</h3><div class="chart-wrapper"><canvas id="statusChart"></canvas></div></div>
+    <div class="chart-card"><h3>Issue Type</h3><div class="chart-wrapper"><canvas id="typeChart"></canvas></div></div>
+    <div class="chart-card"><h3>Priority</h3><div class="chart-wrapper"><canvas id="priorityChart"></canvas></div></div>
+</div>
+
+<h2 class="section-title">Issues by Epic / Parent</h2>
+
+
+    <details open class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1502" target="_blank">INT-1502</a>: Enterprise-scale Ruggedness :: Changelog generation :: Changelog / object dependency sequencing and output handling</strong>
+            <span class="badge">51 items</span>
+            <span class="phase-summary">Completed: 37 | In Progress: 7 | In QA: 3 | Not Started: 3 | Other: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:72.5%;background:#22c55e;height:100%;" title="Completed: 37"></div><div style="width:13.7%;background:#3b82f6;height:100%;" title="In Progress: 7"></div><div style="width:5.9%;background:#f59e0b;height:100%;" title="In QA: 3"></div><div style="width:5.9%;background:#9ca3af;height:100%;" title="Not Started: 3"></div><div style="width:2.0%;background:#8b5cf6;height:100%;" title="Other: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-17745" target="_blank">DAT-17745</a></td>
+            <td>diff-changelog creates an index with the same name as the primary key index </td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-20995" target="_blank">DAT-20995</a></td>
+            <td>SPIKE :: Investigate generateChangelog ordering issues</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Improvement</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21201" target="_blank">DAT-21201</a></td>
+            <td>Secure :: generate-changelog and diff-changelog need option for separating all objects into unique files and folders for Formatted SQL and Modeled changelogs</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21271" target="_blank">DAT-21271</a></td>
+            <td>SPIKE :: Enterprise-scale Ruggedness :: Changelog generation improvements :: Design plan for object to folder generation</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21272" target="_blank">DAT-21272</a></td>
+            <td>Enterprise-scale Ruggedness :: Changelog / object dependency sequencing and output handling</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21649" target="_blank">DAT-21649</a></td>
+            <td>PostgreSQL :: Generated changelog missing index name change SQL</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21847" target="_blank">DAT-21847</a></td>
+            <td>TEST ONLY: Generate-changelog hardcodes source schema name in sequence DEFAULT values</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21851" target="_blank">DAT-21851</a></td>
+            <td>Enterprise-scale Ruggedness :: Oracle :: Changelog / object dependency sequencing and output handling</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21852" target="_blank">DAT-21852</a></td>
+            <td>Enterprise-scale Ruggedness :: PostgreSQL Family :: Changelog / object dependency sequencing and output handling</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21853" target="_blank">DAT-21853</a></td>
+            <td>Enterprise-scale Ruggedness :: MS SQL Family :: Changelog / object dependency sequencing and output handling</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21854" target="_blank">DAT-21854</a></td>
+            <td>Enterprise-scale Ruggedness :: MySQL Family :: Changelog / object dependency sequencing and output handling</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21855" target="_blank">DAT-21855</a></td>
+            <td>Enterprise-scale Ruggedness :: Snowflake :: Changelog / object dependency sequencing and output handling</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Olha Haichenkova</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21856" target="_blank">DAT-21856</a></td>
+            <td>Enterprise-scale Ruggedness :: Databricks :: Changelog / object dependency sequencing and output handling</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>obovsunivskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21857" target="_blank">DAT-21857</a></td>
+            <td>Enterprise-scale Ruggedness :: Db2 family :: Changelog / object dependency sequencing and output handling</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21858" target="_blank">DAT-21858</a></td>
+            <td>Enterprise-scale Ruggedness :: BigQuery :: Changelog / object dependency sequencing and output handling</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Olha Haichenkova</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21860" target="_blank">DAT-21860</a></td>
+            <td>Generate-Changelog incorrectly adds type modifiers to PostgreSQL domain type references</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22083" target="_blank">DAT-22083</a></td>
+            <td>DB2: generate-changelog emits duplicate unique index for UNIQUE constraints</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22084" target="_blank">DAT-22084</a></td>
+            <td>[TEST ONLY] Databricks: JDBC driver returns column type name as DEFAULT value in generate-changelog</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P5</td>
+            <td>obovsunivskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22316" target="_blank">DAT-22316</a></td>
+            <td>generate-changelog fails with file collision when same-named objects exist in multiple schemas</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22338" target="_blank">DAT-22338</a></td>
+            <td>PostgreSQL: Regular index dropped when partial index exists on same column</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22339" target="_blank">DAT-22339</a></td>
+            <td>PostgreSQL: NOT VALID FK constraint status lost in generate-changelog (validate=&quot;true&quot; instead of &quot;false&quot;)</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22385" target="_blank">DAT-22385</a></td>
+            <td>diff-changelog generates false-positive CREATE/DROP for functions with composite type parameters when PostgreSQL search_path differs</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22402" target="_blank">DAT-22402</a></td>
+            <td>PostgreSQL: Partial index WHERE clause not captured in generate-changelog</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P2</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22403" target="_blank">DAT-22403</a></td>
+            <td>generate-changelog emits unquoted Oracle keywords in CREATE VIEW column alias lists</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22404" target="_blank">DAT-22404</a></td>
+            <td>diff command reports unique constraint backing index as separate Unexpected Index on PostgreSQL</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22405" target="_blank">DAT-22405</a></td>
+            <td>generate-changelog inlines addPrimaryKey into createTable on MSSQL, reducing changeset count</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22406" target="_blank">DAT-22406</a></td>
+            <td>diff-changelog on MSSQL orders addForeignKeyConstraint before addUniqueConstraint</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22410" target="_blank">DAT-22410</a></td>
+            <td>Snowflake: generate-changelog places sql function before the view it depends on</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Olha Haichenkova</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22455" target="_blank">DAT-22455</a></td>
+            <td>Snowflake: diff-changelog places addForeignKeyConstraint before addStandardTableColumn when both are new in the same diff cycle</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Olha Haichenkova</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22459" target="_blank">DAT-22459</a></td>
+            <td>generate-changelog: Function generated BEFORE the view it references — incorrect dependency ordering on Databricks</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>obovsunivskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22460" target="_blank">DAT-22460</a></td>
+            <td>generate-changelog: Check constraints not captured for Databricks — missing addCheckConstraint changesets in generated changelog</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>obovsunivskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22466" target="_blank">DAT-22466</a></td>
+            <td>MSSQL: NOCHECK FK constraint status lost in generate-changelog (validate=&quot;true&quot; instead of &quot;false&quot;)</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22498" target="_blank">DAT-22498</a></td>
+            <td>generate-changelog loses FULLTEXT index type on MySQL/MariaDB — generates regular CREATE INDEX</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22540" target="_blank">DAT-22540</a></td>
+            <td>Oracle: Synonyms referencing views ordered before their target views in generate-changelog</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22564" target="_blank">DAT-22564</a></td>
+            <td>PostgreSQL: diff double-reports primary key backing indexes as both Primary Key(s) and Index(s)</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22626" target="_blank">DAT-22626</a></td>
+            <td>diffChangelog orders composite types after dependent functions when type referenced as array parameter (PostgreSQL)</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22766" target="_blank">DAT-22766</a></td>
+            <td>PostgreSQL: diff-changelog does not preserve partial index WHERE clause</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21776" target="_blank">DAT-21776</a></td>
+            <td>QA: testing spike methods for consistent outcomes</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21848" target="_blank">DAT-21848</a></td>
+            <td>Generate-changelog creates sequences AFTER tables that reference them</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Code Review</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21859" target="_blank">DAT-21859</a></td>
+            <td>Enterprise-scale Ruggedness :: MongoDB Family :: Changelog / object dependency sequencing and output handling</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Victor Petrovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22079" target="_blank">DAT-22079</a></td>
+            <td>[TEST ONLY] MariaDB: drop-all fails on column-level CHECK constraints (MDEV-30899)</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready to Merge</span></td>
+            <td>Bug</td>
+            <td>P5</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22080" target="_blank">DAT-22080</a></td>
+            <td>[TEST ONLY] Oracle: generate-changelog embeds schema name in sequence DEFAULT values</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready to Merge</span></td>
+            <td>Bug</td>
+            <td>P5</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22081" target="_blank">DAT-22081</a></td>
+            <td>[TEST ONLY] All Databases: drop-all drops functions BEFORE views that depend on them</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready to Merge</span></td>
+            <td>Bug</td>
+            <td>P5</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22082" target="_blank">DAT-22082</a></td>
+            <td>[TEST ONLY] Snowflake: generate-changelog function dependency ordering fails</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready to Merge</span></td>
+            <td>Bug</td>
+            <td>P5</td>
+            <td>Olha Haichenkova</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22705" target="_blank">DAT-22705</a></td>
+            <td>generate-changelog QUOTE_ALL_OBJECTS backward compatibility risks on PostgreSQL (follow-up to DAT-22546)</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Test</span></td>
+            <td>Story</td>
+            <td>P2</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22707" target="_blank">DAT-22707</a></td>
+            <td>Enterprise-scale Ruggedness :: Changelog generation :: Objects to folders</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Test</span></td>
+            <td>Story</td>
+            <td>P2</td>
+            <td>Jack Odzhubeiskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22769" target="_blank">DAT-22769</a></td>
+            <td>diff-changelog places addForeignKeyConstraint before addPrimaryKey when FK target column is new</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Test</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Olha Haichenkova</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1957" target="_blank">INT-1957</a></td>
+            <td> BigQuery: NOT NULL columns deployed as NULLABLE by update; drift cannot be resolved by addNotNullConstraint</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready to Size</span></td>
+            <td>Bug</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1965" target="_blank">INT-1965</a></td>
+            <td>BigQuery: PARTITION BY silently dropped from generate-changelog and not detected by diff-changelog</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready to Size</span></td>
+            <td>Bug</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1966" target="_blank">INT-1966</a></td>
+            <td>BigQuery: CLUSTER BY silently dropped from generate-changelog and not detected by diff-changelog</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready to Size</span></td>
+            <td>Bug</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6624" target="_blank">PD-6624</a></td>
+            <td>Enterprise-scale Ruggedness :: Changelog generation improvements :: Documentation Story Template</td>
+            <td><span style="background:#8b5cf6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Review</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Allissa Balint</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details open class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/DAT-21483" target="_blank">DAT-21483</a>: Liquibase License Tracking - Phase 3</strong>
+            <span class="badge">38 items</span>
+            <span class="phase-summary">Completed: 5 | In Progress: 22 | In QA: 4 | Not Started: 7</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:13.2%;background:#22c55e;height:100%;" title="Completed: 5"></div><div style="width:57.9%;background:#3b82f6;height:100%;" title="In Progress: 22"></div><div style="width:10.5%;background:#f59e0b;height:100%;" title="In QA: 4"></div><div style="width:18.4%;background:#9ca3af;height:100%;" title="Not Started: 7"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21561" target="_blank">DAT-21561</a></td>
+            <td>LLU: Create interface and base implementation for getTargetUniquenessAttributes()</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>FILIPE LAUTERT</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21562" target="_blank">DAT-21562</a></td>
+            <td>LLU: Document DB target uniqueness definition for each supported database - Oracle, PostgreSQL, MS SQL Server and Databricks</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>FILIPE LAUTERT</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21983" target="_blank">DAT-21983</a></td>
+            <td>LLU: Document DB target uniqueness - MySQL family (MySQL, MariaDB, CloudSQL-MySQL, PerconaMySQL, SingleStoreDB)</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>FILIPE LAUTERT</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21986" target="_blank">DAT-21986</a></td>
+            <td>LLU: Document DB target uniqueness - Snowflake</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>FILIPE LAUTERT</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22816" target="_blank">DAT-22816</a></td>
+            <td>LLU: Spike to handle as much as possible target uniqueness for Oracle</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-19800" target="_blank">DAT-19800</a></td>
+            <td>LLU:: In DB2_LUW, licenseTracks does not capture the catalog name, only the schema name</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-19801" target="_blank">DAT-19801</a></td>
+            <td>LLU:: in BigQuery, the schema value is an empty string &quot;&quot;, without capturing DefaultDataset</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-19994" target="_blank">DAT-19994</a></td>
+            <td>LLU:: In MongoDB licenseTracks does not capture the catalog name</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-19997" target="_blank">DAT-19997</a></td>
+            <td>LLU:: In Oracle licenseTracks does not capture the catalog name</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready to Merge</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-20015" target="_blank">DAT-20015</a></td>
+            <td>LLU:: In MsSQL jdbcURL does not capture the database name</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready to Merge</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-20090" target="_blank">DAT-20090</a></td>
+            <td>LLU:: DB2_LUW URLs with and without parameters counted as separate unique targets in License Tracking Report</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-20103" target="_blank">DAT-20103</a></td>
+            <td>LLU:: Oracle URLs using different connection methods treated as separate unique targets in License Tracking Report</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-20689" target="_blank">DAT-20689</a></td>
+            <td>LLU: Enable documentation for the Liquibase License Tracking options and properties</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21565" target="_blank">DAT-21565</a></td>
+            <td>LLU SPIKE: Investigate detection of cross-schema references in raw SQL</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22422" target="_blank">DAT-22422</a></td>
+            <td>LLU Architecture Review: Alignment with 6.0 Distribution Model</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>FILIPE LAUTERT</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22478" target="_blank">DAT-22478</a></td>
+            <td>LLU: Implement target uniqueness - Oracle, PostgreSQL, MS SQL Server, Databricks</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready to Merge</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22482" target="_blank">DAT-22482</a></td>
+            <td>LLU: Test only: Implement target uniqueness - Cloud variants validation (RDS, Aurora, Azure, CloudSQL)</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22483" target="_blank">DAT-22483</a></td>
+            <td>LLU: Implement target uniqueness - IBM DB2 family (LUW, z/OS, iSeries)</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Andrii Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22485" target="_blank">DAT-22485</a></td>
+            <td>LLU: Implement target uniqueness - NoSQL (MongoDB, Neo4j, Couchbase, Cosmos DB)</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22486" target="_blank">DAT-22486</a></td>
+            <td>LLU: Implement target uniqueness - Cassandra</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22487" target="_blank">DAT-22487</a></td>
+            <td>LLU: Implement target uniqueness - BigQuery</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22488" target="_blank">DAT-22488</a></td>
+            <td>LLU: Implement target uniqueness - DynamoDB</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22491" target="_blank">DAT-22491</a></td>
+            <td>LLU: Implement target uniqueness - Teradata</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22492" target="_blank">DAT-22492</a></td>
+            <td>LLU: Implement target uniqueness - Informix</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22493" target="_blank">DAT-22493</a></td>
+            <td>LLU: Implement target uniqueness - Actian Ingres</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22784" target="_blank">DAT-22784</a></td>
+            <td>LLU: Update LLT/LLU server API and reports</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Andrii Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22786" target="_blank">DAT-22786</a></td>
+            <td>LLU: Handle as much as possible target uniqueness for Oracle</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-19802" target="_blank">DAT-19802</a></td>
+            <td>LLU:: Parameters discarded after '?' in jdbcUrl and not after ';'</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready for Test</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22479" target="_blank">DAT-22479</a></td>
+            <td>LLU: Implement target uniqueness - MySQL family (MySQL, MariaDB, CloudSQL-MySQL, PerconaMySQL, SingleStoreDB)</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready for Test</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22480" target="_blank">DAT-22480</a></td>
+            <td>LLU: Implement target uniqueness - Snowflake</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready for Test</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Andrii Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22481" target="_blank">DAT-22481</a></td>
+            <td>LLU: Implement target uniqueness - PostgreSQL derivatives (EDB, CockroachDB, YugabyteDB, Greenplum, TimescaleDB)</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Test</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-20008" target="_blank">DAT-20008</a></td>
+            <td>LLU:: License design: Unlimited license capacity inconsistently shown as &quot;1&quot; or &quot;Unlimited&quot;</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready to Size</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-20125" target="_blank">DAT-20125</a></td>
+            <td>LLU: snowflake invalid URL still counted as a target</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready to Size</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21563" target="_blank">DAT-21563</a></td>
+            <td>LLU: Implement getTargetUniquenessAttributes() for all supported databases</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21564" target="_blank">DAT-21564</a></td>
+            <td>LLU: Create comprehensive test suite for DB target uniqueness validation</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22484" target="_blank">DAT-22484</a></td>
+            <td>LLU: Implement target uniqueness - SAP/Sybase family (HANA, ASE, SQL Anywhere)</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22489" target="_blank">DAT-22489</a></td>
+            <td>LLU: Implement target uniqueness - ClickHouse</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22490" target="_blank">DAT-22490</a></td>
+            <td>LLU: Implement target uniqueness - Spanner</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details open class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/DAT-17192" target="_blank">DAT-17192</a>: LR:: SECURE bugs and minor enhancements </strong>
+            <span class="badge">22 items</span>
+            <span class="phase-summary">Completed: 16 | In Progress: 5 | Other: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:72.7%;background:#22c55e;height:100%;" title="Completed: 16"></div><div style="width:22.7%;background:#3b82f6;height:100%;" title="In Progress: 5"></div><div style="width:4.5%;background:#8b5cf6;height:100%;" title="Other: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-19471" target="_blank">DAT-19471</a></td>
+            <td>PRO: enable filtering reporting from DBCL and DBCLH tables</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>obovsunivskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-20821" target="_blank">DAT-20821</a></td>
+            <td>Changeset context errors when using commas inside parentheses</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21014" target="_blank">DAT-21014</a></td>
+            <td>Docs followup: SPIKE: Custom log data is not present in all logs</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Mario Champion</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21094" target="_blank">DAT-21094</a></td>
+            <td>DBMS Precondition for an included YAML Changelog behaves unexpectedly</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21149" target="_blank">DAT-21149</a></td>
+            <td>Improve error handling when SQLPlus hangs due to special character in working directory file path</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21315" target="_blank">DAT-21315</a></td>
+            <td>Error when certain DIFF types used </td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21344" target="_blank">DAT-21344</a></td>
+            <td>Liquibase performance degrades with multiple preconditions</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P2</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21611" target="_blank">DAT-21611</a></td>
+            <td>SECURE: Revert changes to extensions and update parent pom</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Task</td>
+            <td>P5</td>
+            <td>Alex Brackx</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21702" target="_blank">DAT-21702</a></td>
+            <td>PChks::  ChangeTruncateTableWarn skipped for modeled changesets even when rollback contains raw SQL</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Olha Haichenkova</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21792" target="_blank">DAT-21792</a></td>
+            <td>Database names not capitalized in snapshot warning for NoSql databases</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21801" target="_blank">DAT-21801</a></td>
+            <td>Liquibase converts modeled changeset to invalid SQL for Oracle</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21876" target="_blank">DAT-21876</a></td>
+            <td>diff-changelog does not capture PostgreSQL ENUM types (v5.1.0)</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22286" target="_blank">DAT-22286</a></td>
+            <td>S3:: init project and init copy fail with AWS SDK version mismatch after SDK bump to 2.41.30</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P2</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22314" target="_blank">DAT-22314</a></td>
+            <td>Structured Logs: custom log data userMetadata doesnt show up in final success msg</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22330" target="_blank">DAT-22330</a></td>
+            <td>Null Pointer Exception when generating a Drift report</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22494" target="_blank">DAT-22494</a></td>
+            <td>Core: rollback fails to find tag when liquibase.classpath is set in properties file</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P2</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21581" target="_blank">DAT-21581</a></td>
+            <td>SPIKE (includes QA effort): can we uninstall or upgrade pip from checks python virtual environment to avoid CVEs</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Task</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21696" target="_blank">DAT-21696</a></td>
+            <td>SECURE: Fix or remove couchbase tests</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Task</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21989" target="_blank">DAT-21989</a></td>
+            <td>Secure: enhance status command to show labels, contexts and other attributes</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Daniel Mallorga</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22048" target="_blank">DAT-22048</a></td>
+            <td>Architecture SPIKE :: Improve database object identification for Cloud/NoSQL objects </td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P4</td>
+            <td>FILIPE LAUTERT</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22634" target="_blank">DAT-22634</a></td>
+            <td>SECURE: Wrong version display on PR artifacts</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6749" target="_blank">PD-6749</a></td>
+            <td>5.2 DOCs: precondition HALT and CONTINUE could be explained more clearly</td>
+            <td><span style="background:#8b5cf6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Review</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Allissa Balint</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1694" target="_blank">INT-1694</a>: Teradata :: Improve Secure Feature Support + Native Executor</strong>
+            <span class="badge">20 items</span>
+            <span class="phase-summary">Completed: 17 | In QA: 1 | Not Started: 1 | Other: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:85.0%;background:#22c55e;height:100%;" title="Completed: 17"></div><div style="width:5.0%;background:#f59e0b;height:100%;" title="In QA: 1"></div><div style="width:5.0%;background:#9ca3af;height:100%;" title="Not Started: 1"></div><div style="width:5.0%;background:#8b5cf6;height:100%;" title="Other: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1695" target="_blank">INT-1695</a></td>
+            <td>Teradata :: Implement Native Executor</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1697" target="_blank">INT-1697</a></td>
+            <td>Teradata :: TEST ONLY :: Improve Secure Feature Support :: Validate Which Commercial Features do / do not work with Teradata</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1732" target="_blank">INT-1732</a></td>
+            <td>Teradata :: Create Secure 'in the box' extension</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>FILIPE LAUTERT</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1742" target="_blank">INT-1742</a></td>
+            <td>SPIKE :: Teradata :: Implementation Plan for Native Executor</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Mykhailo Savchenko</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1743" target="_blank">INT-1743</a></td>
+            <td>SPIKE :: Teradata :: Connect with Ryan C on Native Executor Prototype</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Mykhailo Savchenko</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1917" target="_blank">INT-1917</a></td>
+            <td>[Teradata 5.0.2] Multi-column addColumn generates null table/column names</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P5</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1918" target="_blank">INT-1918</a></td>
+            <td>[Teradata 5.0.2] Snapshot queries information_schema which doesn't exist in Teradata</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P5</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1919" target="_blank">INT-1919</a></td>
+            <td>[Teradata 5.0.2] CREATE PROCEDURE with BEGIN...END fails with Error 5526</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1920" target="_blank">INT-1920</a></td>
+            <td>[Teradata 5.0.2] drop-all and foreignKeyConstraintExists throw NPE (Short.shortValue)</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1921" target="_blank">INT-1921</a></td>
+            <td>[Teradata 5.0.2] uniqueConstraintExists precondition generates malformed SQL (from ?)</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1922" target="_blank">INT-1922</a></td>
+            <td>[Teradata 5.0.2] setColumnRemarks / setTableRemarks not supported by extension</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P5</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1923" target="_blank">INT-1923</a></td>
+            <td>[Teradata 5.0.2] loadData fails with JDBC Error 857 type mismatch</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P5</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1925" target="_blank">INT-1925</a></td>
+            <td>[Teradata 5.0.2] addLookupTable generates invalid CTAS syntax (missing parentheses/WITH DATA)</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1926" target="_blank">INT-1926</a></td>
+            <td>[Teradata 5.0.2] createTrigger fails - extension mishandles Teradata trigger syntax</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Yehor Horbatenko</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1951" target="_blank">INT-1951</a></td>
+            <td>Teradata :: CREATE FUNCTION with BEGIN...END fails via JDBC — SQL newlines stripped, causing syntax error 3706</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1952" target="_blank">INT-1952</a></td>
+            <td>Support deploying functions when using runWith=bteq in Teradata</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1953" target="_blank">INT-1953</a></td>
+            <td>[Teradata] runWith=&quot;bteq&quot; uses .COMPILE for CREATE/REPLACE FUNCTION — fails with Error 7947</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1883" target="_blank">INT-1883</a></td>
+            <td>Teradata :: BTEQ Executor :: LOGDATA Directive Support &amp; Enhanced LDAP</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Test</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1968" target="_blank">INT-1968</a></td>
+            <td>[Teradata] TEST ONLY :: Validate Database Inspection features after INT-1918 fix</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+            <td>Story</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6715" target="_blank">PD-6715</a></td>
+            <td>5.2 Teradata :: Improve Secure Feature Support :: Documentation Story Template</td>
+            <td><span style="background:#8b5cf6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Review</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Allissa Balint</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1285" target="_blank">INT-1285</a>: MongoDB :: Rest of Database Inspection Commands</strong>
+            <span class="badge">20 items</span>
+            <span class="phase-summary">Completed: 18 | In Progress: 2</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:90.0%;background:#22c55e;height:100%;" title="Completed: 18"></div><div style="width:10.0%;background:#3b82f6;height:100%;" title="In Progress: 2"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1301" target="_blank">INT-1301</a></td>
+            <td>SPIKE :: MongoDB :: Remaining Database Inspection Command</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Mykhailo Savchenko</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1553" target="_blank">INT-1553</a></td>
+            <td>MongoDB :: Add support for generate-changelog</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1554" target="_blank">INT-1554</a></td>
+            <td>MongoDB :: Add support for diff-changelog</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1741" target="_blank">INT-1741</a></td>
+            <td>SPIKE :: MongoDB :: Review Design for Remaining Database Inspection Commands</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Yehor Horbatenko</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1855" target="_blank">INT-1855</a></td>
+            <td>MongoDB :: Implement ViewComparator</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Yehor Horbatenko</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1856" target="_blank">INT-1856</a></td>
+            <td>MongoDB :: Add ALTER VALIDATOR changetype</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1857" target="_blank">INT-1857</a></td>
+            <td>MongoDB :: DEV ONLY :: Implement generate-changelog CommandStep</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1858" target="_blank">INT-1858</a></td>
+            <td>MongoDB :: DEV ONLY :: Implement diff-changelog CommandStep</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Yehor Horbatenko</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1859" target="_blank">INT-1859</a></td>
+            <td>MongoDB :: Add Missing/Unexpected ChangeGenerators for Collection</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1860" target="_blank">INT-1860</a></td>
+            <td>MongoDB :: Add Changed ChangeGenerator for Collection</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1861" target="_blank">INT-1861</a></td>
+            <td>MongoDB :: Add Missing/Unexpected ChangeGenerators for Index</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1862" target="_blank">INT-1862</a></td>
+            <td>MongoDB :: Add Changed ChangeGenerator for Index</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1863" target="_blank">INT-1863</a></td>
+            <td>MongoDB :: Add Missing/Unexpected ChangeGenerators for Validator</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1864" target="_blank">INT-1864</a></td>
+            <td>MongoDB :: Add Changed ChangeGenerator for Validator</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1865" target="_blank">INT-1865</a></td>
+            <td>MongoDB :: Add Missing/Unexpected ChangeGenerators for View</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1866" target="_blank">INT-1866</a></td>
+            <td>MongoDB :: Add Changed ChangeGenerator for View</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1879" target="_blank">INT-1879</a></td>
+            <td>MongoDB :: Dev only :: Implement diff comand harness tests</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Yehor Horbatenko</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6570" target="_blank">PD-6570</a></td>
+            <td>MongoDB :: Document added support for generate-changelog / diff-changelog</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Allissa Balint</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1878" target="_blank">INT-1878</a></td>
+            <td>MongoDB :: Dev only :: Implement generate-changelog harness tests</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Code Review</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1880" target="_blank">INT-1880</a></td>
+            <td>MongoDB :: Dev only :: Implement diff-changelog comand harness tests</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Code Review</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Yehor Horbatenko</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1870" target="_blank">INT-1870</a>: Snowflake :: Deferred 5.1 Bugs</strong>
+            <span class="badge">17 items</span>
+            <span class="phase-summary">Completed: 7 | In Progress: 10</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:41.2%;background:#22c55e;height:100%;" title="Completed: 7"></div><div style="width:58.8%;background:#3b82f6;height:100%;" title="In Progress: 10"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1829" target="_blank">INT-1829</a></td>
+            <td>Snowflake :: diff-changelog command generates addStandardTableColumn with a default value when the column is not present in the comparison database.</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1836" target="_blank">INT-1836</a></td>
+            <td>Spike :: Snowflake :: generate-changelog emits unquoted tag names, fails deployment for case-sensitive tags</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P2</td>
+            <td>Mykhailo Savchenko</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1838" target="_blank">INT-1838</a></td>
+            <td>Snowflake :: Snapshot fails for Snowflake view with double-quoted name containing escaped quotes</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1842" target="_blank">INT-1842</a></td>
+            <td>Snowflake: diffChangeLog generates undeployable alterDataType for collation change</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1844" target="_blank">INT-1844</a></td>
+            <td>Snowflake: diff-changelog produces false drift and invalid alterFileFormat changeset due to snapshot skip-defaults</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1915" target="_blank">INT-1915</a></td>
+            <td>Snowflake: diff-changelog does not detect view body changes</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1927" target="_blank">INT-1927</a></td>
+            <td>Snowflake :: Missing view columns incorrectly reported as Changed in diff output</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1768" target="_blank">INT-1768</a></td>
+            <td>snapshotFilters breaks with database-specific object types - need type aliasing/compatibility</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1772" target="_blank">INT-1772</a></td>
+            <td>PC:: Snowflake PrimaryKey and UniqueConstraint not captured in Database objects Validated</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1805" target="_blank">INT-1805</a></td>
+            <td>Snowflake extension generates duplicate entries for same table in drift reports</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1806" target="_blank">INT-1806</a></td>
+            <td>Snowflake extension omits schema prefix in primary key constraint definitions in drift reports</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1827" target="_blank">INT-1827</a></td>
+            <td>Snowflake: diff-changelog reports Primary Key changes redundantly in drift report.</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1839" target="_blank">INT-1839</a></td>
+            <td>Snowflake: formatTypeOption values containing quote characters produce invalid SQL</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready to Merge</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1840" target="_blank">INT-1840</a></td>
+            <td>Snowflake: Snapshot corrupts double quote character in file format option values</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Code Review</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Mykhailo Savchenko</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1845" target="_blank">INT-1845</a></td>
+            <td>Snowflake: Drift report Detailed Object Differences shows no generated SQL for FileFormat objects</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1848" target="_blank">INT-1848</a></td>
+            <td>Snowflake: diffChangeLog generates meaningless drop + addPrimaryKey for rely change</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Eduardo Barros</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1850" target="_blank">INT-1850</a></td>
+            <td>Snowflake :: Composite unique constraints decomposed</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/DAT-19737" target="_blank">DAT-19737</a>: LR:: Bugs &amp; ERQ Office Hours</strong>
+            <span class="badge">14 items</span>
+            <span class="phase-summary">Completed: 3 | In Progress: 5 | In QA: 4 | Not Started: 2</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:21.4%;background:#22c55e;height:100%;" title="Completed: 3"></div><div style="width:35.7%;background:#3b82f6;height:100%;" title="In Progress: 5"></div><div style="width:28.6%;background:#f59e0b;height:100%;" title="In QA: 4"></div><div style="width:14.3%;background:#9ca3af;height:100%;" title="Not Started: 2"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21393" target="_blank">DAT-21393</a></td>
+            <td>Secure :: Oracle Compiler warnings and errors don't fail SQLPlus deployed scripts</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Olha Haichenkova</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21732" target="_blank">DAT-21732</a></td>
+            <td>Liquibase does not support MySQL database names that contain a hyphen</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P2</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22380" target="_blank">DAT-22380</a></td>
+            <td>Secure :: Policy Checks :: Why are these default checks are being skipped or not run for basic CREATE TABLE statement?</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21549" target="_blank">DAT-21549</a></td>
+            <td>BUG: generate-changelog adds precision to time fields</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Code Review</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21629" target="_blank">DAT-21629</a></td>
+            <td>Secure :: changelog-sync not updating the checksum for modified changesets that have runOnChange</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Alex Brackx</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21731" target="_blank">DAT-21731</a></td>
+            <td>Secure :: SQLServer Database URL format for Reports does not show full Database Name</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22369" target="_blank">DAT-22369</a></td>
+            <td>Oracle snapshot loses notNullConstraintName attribute on columns</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Code Review</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22798" target="_blank">DAT-22798</a></td>
+            <td>PostgreSQL diff-changelog fails to deploy when view column is renamed (CREATE OR REPLACE VIEW rejected)</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Code Review</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21660" target="_blank">DAT-21660</a></td>
+            <td>S3 Operation Reports uploaded with incorrect Content-Type, forcing download instead of browser rendering</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready for Test</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22040" target="_blank">DAT-22040</a></td>
+            <td>Snapshot silently drops objects with the same name but different case on case-sensitive databases  </td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready for Test</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22388" target="_blank">DAT-22388</a></td>
+            <td>java.lang.OutOfMemoryError: Java heap space</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready for Test</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22625" target="_blank">DAT-22625</a></td>
+            <td>PCHKS:: Liquibase 5.1.1 and Databricks Error</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready for Test</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22469" target="_blank">DAT-22469</a></td>
+            <td>Snapshot always captures columns even if we remove 'column' from the --snapshot-filters argument</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Conditioning</span></td>
+            <td>Bug</td>
+            <td>P2</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22497" target="_blank">DAT-22497</a></td>
+            <td>Secure :: Postgres psql native executor output not in readable format</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Conditioning</span></td>
+            <td>Story</td>
+            <td>P2</td>
+            <td>Unassigned</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1701" target="_blank">INT-1701</a>: DynamoDB :: Transaction support</strong>
+            <span class="badge">12 items</span>
+            <span class="phase-summary">Completed: 9 | In Progress: 1 | Not Started: 2</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:75.0%;background:#22c55e;height:100%;" title="Completed: 9"></div><div style="width:8.3%;background:#3b82f6;height:100%;" title="In Progress: 1"></div><div style="width:16.7%;background:#9ca3af;height:100%;" title="Not Started: 2"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1700" target="_blank">INT-1700</a></td>
+            <td>DynamoDB :: Add Transaction support for operations</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1728" target="_blank">INT-1728</a></td>
+            <td>SPIKE :: DynamoDB :: Implementation plan to add transaction support for operations</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Oleh Kushniryk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1902" target="_blank">INT-1902</a></td>
+            <td>DynamoDB :: DevOnly :: Transaction buffer in DynamoExecutory</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Mykhailo Savchenko</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1903" target="_blank">INT-1903</a></td>
+            <td>DynamoDB :: DevOnly :: Statement classification (transactional vs non-transactional)</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Mykhailo Savchenko</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1904" target="_blank">INT-1904</a></td>
+            <td>DynamoDB :: Transaction limit enforcement (count AND size)</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1905" target="_blank">INT-1905</a></td>
+            <td>DynamoDB :: Idempotency token support for transactions</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1906" target="_blank">INT-1906</a></td>
+            <td>DynamoDB :: Transaction error handling and reporting</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1907" target="_blank">INT-1907</a></td>
+            <td>DynamoDB :: Transaction integration tests (Test Harness)</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Mykhailo Savchenko</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1946" target="_blank">INT-1946</a></td>
+            <td>DynamoDB :: Add warning when users use 'sql' tag instead of 'partiql' in changelogs</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1972" target="_blank">INT-1972</a></td>
+            <td>DynamoDB :: SPIKE - How to include tracking table in the Transaction Atomicity</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1729" target="_blank">INT-1729</a></td>
+            <td>DynamoDB :: UAT of transaction support</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready to Size</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6716" target="_blank">PD-6716</a></td>
+            <td>5.2 DynamoDB :: Update docs to reflect Transaction capability</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Allissa Balint</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/DAT-21322" target="_blank">DAT-21322</a>: PChks - PII Checks (phase 2) -per topic checks and other enhancements</strong>
+            <span class="badge">8 items</span>
+            <span class="phase-summary">Completed: 7 | Not Started: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:87.5%;background:#22c55e;height:100%;" title="Completed: 7"></div><div style="width:12.5%;background:#9ca3af;height:100%;" title="Not Started: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21126" target="_blank">DAT-21126</a></td>
+            <td>PCHKS - Phileas-based PII checks - FINANCIAL</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21128" target="_blank">DAT-21128</a></td>
+            <td>PCHKS - Phileas-based PII checks - PERSONAL</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21129" target="_blank">DAT-21129</a></td>
+            <td>PCHKS - Phileas-based PII checks - HEALTH</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21130" target="_blank">DAT-21130</a></td>
+            <td>PCHKS - Phileas-based PII checks - LOCATION</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21131" target="_blank">DAT-21131</a></td>
+            <td>PCHKS - Phileas-based PII checks - COMPUTER and DATE</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21304" target="_blank">DAT-21304</a></td>
+            <td>PC-MCP: cannot use 'newCheckName' to create new checks when configuring/customizing checks</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21345" target="_blank">DAT-21345</a></td>
+            <td>SensitiveInfoCheck: DATE identifier produces excessive ERROR logs with DateTimeParseException during date parsing</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22361" target="_blank">DAT-22361</a></td>
+            <td>PII checks work on procedures</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Conditioning</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1399" target="_blank">INT-1399</a>: LR :: Interop Bug Bucket</strong>
+            <span class="badge">8 items</span>
+            <span class="phase-summary">Completed: 4 | In Progress: 2 | In QA: 1 | Not Started: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:50.0%;background:#22c55e;height:100%;" title="Completed: 4"></div><div style="width:25.0%;background:#3b82f6;height:100%;" title="In Progress: 2"></div><div style="width:12.5%;background:#f59e0b;height:100%;" title="In QA: 1"></div><div style="width:12.5%;background:#9ca3af;height:100%;" title="Not Started: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1559" target="_blank">INT-1559</a></td>
+            <td>TEST ONLY :: Verify steps to configure Oracle Wallet with Liquibase Secure/OSS</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1833" target="_blank">INT-1833</a></td>
+            <td>Test Only :: Snowflake dropAll command doesn't drop FK constraint in dbcl-history executedSql</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Task</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1834" target="_blank">INT-1834</a></td>
+            <td>Test only :: Snowflake CREATE VIEW SQL formatting inconsistency in dbcl-history executedSql</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Task</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1835" target="_blank">INT-1835</a></td>
+            <td>Snowflake snapshot serializes full Datatype object with internal metadata in yml format</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1755" target="_blank">INT-1755</a></td>
+            <td>Oracle :: TEST ONLY :: LDAP connection short name</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1817" target="_blank">INT-1817</a></td>
+            <td>BigQuery: DATABASECHANGELOGLOCK table not found in multi-region datasets during initialization</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Code Review</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Mykhailo Savchenko</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1867" target="_blank">INT-1867</a></td>
+            <td>Troubleshooting Mode: Password not obfuscated when passed as CLI arg without '=' separator</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready for Test</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Roman-Bohdan Danyliv</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1945" target="_blank">INT-1945</a></td>
+            <td>When running &quot;checks run&quot; in Liquibase 5.1.0 wants to perform Snowflake snapshot even when running with checks-scope=changelog and failing with an error indicating that Database-scoped checks cannot be completed. </td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+            <td>Bug</td>
+            <td>P2</td>
+            <td>Unassigned</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/DAT-21290" target="_blank">DAT-21290</a>: PChks-MCP (ph 2) :: Custom check discovery and configuration</strong>
+            <span class="badge">6 items</span>
+            <span class="phase-summary">Completed: 2 | In Progress: 1 | In QA: 2 | Not Started: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:33.3%;background:#22c55e;height:100%;" title="Completed: 2"></div><div style="width:16.7%;background:#3b82f6;height:100%;" title="In Progress: 1"></div><div style="width:33.3%;background:#f59e0b;height:100%;" title="In QA: 2"></div><div style="width:16.7%;background:#9ca3af;height:100%;" title="Not Started: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21159" target="_blank">DAT-21159</a></td>
+            <td>PChks:: update policy check descriptions to be more human (and LLM) friendly using attached file</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>obovsunivskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21173" target="_blank">DAT-21173</a></td>
+            <td>PChks: add new column for Category (and change column order)</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>obovsunivskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22045" target="_blank">DAT-22045</a></td>
+            <td>PCHKS - PII - update SensitiveInfo master chck category and description</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-20998" target="_blank">DAT-20998</a></td>
+            <td>PC-MCP: Create Liquibase command which an output a complete JSON representation of each check's configuration</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Test</span></td>
+            <td>Story</td>
+            <td>P4</td>
+            <td>obovsunivskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21181" target="_blank">DAT-21181</a></td>
+            <td>PChks:: cannot use 'newCheckName' to create new checks when configuring/customizing checks</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready for Test</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Victor Petrovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6805" target="_blank">PD-6805</a></td>
+            <td>DOCs: new checks sub-command 'describe'</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Allissa Balint</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/DAT-10198" target="_blank">DAT-10198</a>: LR:: PRO: QC bugs and enhancements</strong>
+            <span class="badge">5 items</span>
+            <span class="phase-summary">Completed: 2 | In Progress: 3</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:40.0%;background:#22c55e;height:100%;" title="Completed: 2"></div><div style="width:60.0%;background:#3b82f6;height:100%;" title="In Progress: 3"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21839" target="_blank">DAT-21839</a></td>
+            <td>PChks: Snowflake:: MaxAffectedRowsAllowedInsert incorrectly triggered for Snowflake procedure changesets</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Olha Haichenkova</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22321" target="_blank">DAT-22321</a></td>
+            <td>Policy Check parsed differently in version 5.1 causing script to fail when it should pass</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Olha Haichenkova</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21897" target="_blank">DAT-21897</a></td>
+            <td>PChks:: Incorrect line numbers in checks output when --comment: directive is present in SQL changelog</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Code Review</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21898" target="_blank">DAT-21898</a></td>
+            <td>PChks:: Incorrect line numbers in checks output for XML changelog when SQL comment starts on the same line as &lt;sql&gt; tag</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Code Review</span></td>
+            <td>Bug</td>
+            <td>P4</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21955" target="_blank">DAT-21955</a></td>
+            <td>PChks: Snowflake:: ObjectNameMustMatch and ObjectNameMustNotMatch do not work with Snowflake extension</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1871" target="_blank">INT-1871</a>: Enterprise-scale Ruggedness :: Snapshot Engine II :: 5.1.1 and 5.2 Batch of Fixes</strong>
+            <span class="badge">4 items</span>
+            <span class="phase-summary">Completed: 2 | In QA: 2</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:50.0%;background:#22c55e;height:100%;" title="Completed: 2"></div><div style="width:50.0%;background:#f59e0b;height:100%;" title="In QA: 2"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21862" target="_blank">DAT-21862</a></td>
+            <td>Oracle snapshot with --schemas parameter does not capture sequences</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Olha Haichenkova</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22284" target="_blank">DAT-22284</a></td>
+            <td>OOM when parsing large JSON snapshots — SnakeYAML loads entire document tree into memory</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Olha Haichenkova</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22035" target="_blank">DAT-22035</a></td>
+            <td>Oracle snapshot: avoid expensive ALL_IND_EXPRESSIONS LEFT JOIN in bulk index query</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready for Test</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22285" target="_blank">DAT-22285</a></td>
+            <td>OOM generating drift report for large schemas — multiple massive in-memory structures built simultaneously</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Test</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/DAT-21003" target="_blank">DAT-21003</a>: PolicyChecksExecution- SQL Parsing Failures</strong>
+            <span class="badge">3 items</span>
+            <span class="phase-summary">Completed: 2 | In Progress: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:66.7%;background:#22c55e;height:100%;" title="Completed: 2"></div><div style="width:33.3%;background:#3b82f6;height:100%;" title="In Progress: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21203" target="_blank">DAT-21203</a></td>
+            <td>CHECKS: SPIKE: Implement Simple Fallback Parsing Strategy</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21613" target="_blank">DAT-21613</a></td>
+            <td>PChks:: TableColumnLimit check fails to parse Oracle sql with DEFAULT USER</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P5</td>
+            <td>Olha Haichenkova</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21205" target="_blank">DAT-21205</a></td>
+            <td>CHECKS: SPIKE: Database-Aware Parsing</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Alex Brackx</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/DAT-21654" target="_blank">DAT-21654</a>: PolicyChecksExecution - Performance Part 2</strong>
+            <span class="badge">3 items</span>
+            <span class="phase-summary">Completed: 2 | In Progress: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:66.7%;background:#22c55e;height:100%;" title="Completed: 2"></div><div style="width:33.3%;background:#3b82f6;height:100%;" title="In Progress: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21089" target="_blank">DAT-21089</a></td>
+            <td>QA: Implement Automated Policy Checks Performance Tests with GNU Time Metrics</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>obovsunivskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21090" target="_blank">DAT-21090</a></td>
+            <td>QA: Execute Checks Performance Testing with Large Dataset and JFR Profiling on Cloud VM</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Task</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22332" target="_blank">DAT-22332</a></td>
+            <td>QA: Migrate Policy Checks Performance Tests from Medium to Large Dataset</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>obovsunivskyi</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1702" target="_blank">INT-1702</a>: Databricks :: Secure support of Lakebase </strong>
+            <span class="badge">3 items</span>
+            <span class="phase-summary">Completed: 3</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:100.0%;background:#22c55e;height:100%;" title="Completed: 3"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1703" target="_blank">INT-1703</a></td>
+            <td>Test Lakebase as Postgres variant</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1744" target="_blank">INT-1744</a></td>
+            <td>DevOps :: Create Lakebase environment</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P2</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6720" target="_blank">PD-6720</a></td>
+            <td>5.2 New Feature: Documentation entry for Lakebase as Postgres variant</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Allissa Balint</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/DAT-21224" target="_blank">DAT-21224</a>: LR:: QA bugs and QA Infra ( Non-Customer )</strong>
+            <span class="badge">2 items</span>
+            <span class="phase-summary">Completed: 2</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:100.0%;background:#22c55e;height:100%;" title="Completed: 2"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21378" target="_blank">DAT-21378</a></td>
+            <td>QA: Implement Automated Oracle Snapshot Performance Tests with GNU Time Metrics</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Olha Haichenkova</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21723" target="_blank">DAT-21723</a></td>
+            <td>Test Execution :: Make test parity between core unit tests and pro</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>FILIPE LAUTERT</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/DAT-21370" target="_blank">DAT-21370</a>: Policy Checks: bugs and minor enhancements</strong>
+            <span class="badge">2 items</span>
+            <span class="phase-summary">Completed: 1 | In Progress: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:50.0%;background:#22c55e;height:100%;" title="Completed: 1"></div><div style="width:50.0%;background:#3b82f6;height:100%;" title="In Progress: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21559" target="_blank">DAT-21559</a></td>
+            <td>PChks:: ObjectNameMustMatch throws NullPointerException on ALTER TABLE ADD CONSTRAINT</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Olha Haichenkova</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21567" target="_blank">DAT-21567</a></td>
+            <td>PChks:: ObjectNameMustMatch throws NullPointerException on CREATE TABLE with inline comments</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/DAT-16575" target="_blank">DAT-16575</a>: TEST ONLY :: liquibase-pro-tests framework improvements</strong>
+            <span class="badge">2 items</span>
+            <span class="phase-summary">In Progress: 2</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:100.0%;background:#3b82f6;height:100%;" title="In Progress: 2"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22071" target="_blank">DAT-22071</a></td>
+            <td>QA Spike :: Snowflake :: Investigate Ways to Speed Up Automated Test Execution Time</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Task</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22297" target="_blank">DAT-22297</a></td>
+            <td>QA :: Run Windows Tests in Azure Weekly Workflow, Investigate Failures, and Fix</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Task</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/DAT-21323" target="_blank">DAT-21323</a>: PChks - shipping and pkging checks for immediate use</strong>
+            <span class="badge">2 items</span>
+            <span class="phase-summary">Not Started: 2</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:100.0%;background:#9ca3af;height:100%;" title="Not Started: 2"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21137" target="_blank">DAT-21137</a></td>
+            <td>PCHKS - ship working/error-free liquibase.check-settings.conf in the box</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Conditioning</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22538" target="_blank">DAT-22538</a></td>
+            <td>Secure:  PCHKS - init project and checks show should create working checks packages</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Conditioning</span></td>
+            <td>Story</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1683" target="_blank">INT-1683</a>: LR :: Snowflake :: Tech Debt</strong>
+            <span class="badge">2 items</span>
+            <span class="phase-summary">Completed: 2</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:100.0%;background:#22c55e;height:100%;" title="Completed: 2"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1539" target="_blank">INT-1539</a></td>
+            <td>Snowflake :: Table :: Implement approach for statement and SQL generation applicable for Core classes</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Pavlo Tytarchuk</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1797" target="_blank">INT-1797</a></td>
+            <td>Snowflake :: Tech Debt :: Inconsistent field naming - `comment` vs `remarks`</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Resolved</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Yehor Horbatenko</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1669" target="_blank">INT-1669</a>: Cassandra :: Support of Cassandra Clones</strong>
+            <span class="badge">2 items</span>
+            <span class="phase-summary">In QA: 1 | Not Started: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:50.0%;background:#f59e0b;height:100%;" title="In QA: 1"></div><div style="width:50.0%;background:#9ca3af;height:100%;" title="Not Started: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1671" target="_blank">INT-1671</a></td>
+            <td>Cassandra :: TEST ONLY :: Verify ScyllaDB compatibility</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Test</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Taras Amelianovych</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6698" target="_blank">PD-6698</a></td>
+            <td>5.2 Cassandra :: Document ScyllaDB compatibility</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Amber Williams</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1541" target="_blank">INT-1541</a>: LR :: Snowflake :: Test Debt :: Cover Snowflake objects shipped to the BlackRock with automated tests in liquibase-pro-tests</strong>
+            <span class="badge">1 items</span>
+            <span class="phase-summary">Completed: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:100.0%;background:#22c55e;height:100%;" title="Completed: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21146" target="_blank">DAT-21146</a></td>
+            <td>PRO: Fix flakey snowflake error message test</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Task</td>
+            <td>P5</td>
+            <td>Wesley Willard</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-594" target="_blank">INT-594</a>: LR :: Tech Debt :: Test and Test Harness Improvements Omnibus</strong>
+            <span class="badge">1 items</span>
+            <span class="phase-summary">In Progress: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:100.0%;background:#3b82f6;height:100%;" title="In Progress: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21617" target="_blank">DAT-21617</a></td>
+            <td>TEST ONLY :: Oracle Stress testing of Snapshot command</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1911" target="_blank">INT-1911</a>: LR :: Troubleshoot-ability :: Error Messaging Bucket</strong>
+            <span class="badge">1 items</span>
+            <span class="phase-summary">In Progress: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:100.0%;background:#3b82f6;height:100%;" title="In Progress: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-15534" target="_blank">DAT-15534</a></td>
+            <td>Secure: Need better error message for malformed offline URL in snapshots</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1910" target="_blank">INT-1910</a>: Postgres :: Support EDB in NOT Oracle-compatible Mode</strong>
+            <span class="badge">1 items</span>
+            <span class="phase-summary">In QA: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:100.0%;background:#f59e0b;height:100%;" title="In QA: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22381" target="_blank">DAT-22381</a></td>
+            <td>generate-changelog fails on EDB PostgreSQL without Oracle compat views (ALL_OBJECTS does not exist)</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Test</span></td>
+            <td>Bug</td>
+            <td>P2</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/DAT-22514" target="_blank">DAT-22514</a>: PChks - PII checks - phz3 - extending PII to other platforms</strong>
+            <span class="badge">1 items</span>
+            <span class="phase-summary">In Progress: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:100.0%;background:#3b82f6;height:100%;" title="In Progress: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22310" target="_blank">DAT-22310</a></td>
+            <td>PII Checks and Formatted Mongo</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Code Review</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1882" target="_blank">INT-1882</a>: Enterprise-scale ruggedness :: Snapshot Performance - Platform Coverage Expansion</strong>
+            <span class="badge">1 items</span>
+            <span class="phase-summary">In QA: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:100.0%;background:#f59e0b;height:100%;" title="In QA: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22307" target="_blank">DAT-22307</a></td>
+            <td>Snapshot performance: 3x faster on large schemas via Pro-only caching and fast-path optimizations</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Test</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/DAT-11918" target="_blank">DAT-11918</a>: LR:: Flow (v2)</strong>
+            <span class="badge">1 items</span>
+            <span class="phase-summary">In QA: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:100.0%;background:#f59e0b;height:100%;" title="In QA: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-21975" target="_blank">DAT-21975</a></td>
+            <td>ERQ: Flow: Allow Flow file variables to be used for Changelog property substitution</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready for Test</span></td>
+            <td>Story</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/DAT-11301" target="_blank">DAT-11301</a>: LR:: MVN Parity :: tech debt and refactoring</strong>
+            <span class="badge">1 items</span>
+            <span class="phase-summary">In QA: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:100.0%;background:#f59e0b;height:100%;" title="In QA: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-19551" target="_blank">DAT-19551</a></td>
+            <td>Maven :: Liquibase throws an error when using standard parameters in the properties file</td>
+            <td><span style="background:#f59e0b;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Ready for Test</span></td>
+            <td>Bug</td>
+            <td>P2</td>
+            <td>Victor Petrovych</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1942" target="_blank">INT-1942</a>: AWS DocumentDB :: IAM Role Assumption Support</strong>
+            <span class="badge">1 items</span>
+            <span class="phase-summary">In Progress: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:100.0%;background:#3b82f6;height:100%;" title="In Progress: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/INT-1943" target="_blank">INT-1943</a></td>
+            <td>AWS DocumentDB :: Spike - Review IAM Role Assumption Support Requirements</td>
+            <td><span style="background:#6366f1;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Code Review</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Oleh Kushniryk</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details  class="epic-section">
+        <summary>
+            <strong><a href="https://datical.atlassian.net/browse/INT-1616" target="_blank">INT-1616</a>: Snowflake :: BlackRock :: Platform-specific Objects TASK - DI</strong>
+            <span class="badge">1 items</span>
+            <span class="phase-summary">Not Started: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:100.0%;background:#9ca3af;height:100%;" title="Not Started: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6608" target="_blank">PD-6608</a></td>
+            <td>Snowflake :: Document DI Features on Pro TASK object</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+    <details class="epic-section">
+        <summary>
+            <strong>No Epic / Parent</strong>
+            <span class="badge">13 items</span>
+            <span class="phase-summary">Completed: 5 | In Progress: 3 | Not Started: 4 | Other: 1</span>
+        </summary>
+        <div style="display:flex;height:8px;border-radius:4px;overflow:hidden;margin:4px 0 12px;"><div style="width:38.5%;background:#22c55e;height:100%;" title="Completed: 5"></div><div style="width:23.1%;background:#3b82f6;height:100%;" title="In Progress: 3"></div><div style="width:30.8%;background:#9ca3af;height:100%;" title="Not Started: 4"></div><div style="width:7.7%;background:#8b5cf6;height:100%;" title="Other: 1"></div></div>
+        <table class="items-table">
+            <thead><tr><th>Key</th><th>Summary</th><th>Status</th><th>Type</th><th>Priority</th><th>Assignee</th></tr></thead>
+            <tbody><tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22343" target="_blank">DAT-22343</a></td>
+            <td>QA : Remove distribution-verifier.yml and update test workflows to auto-discover artifacts by branch name</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Task</td>
+            <td>P3</td>
+            <td>Ruslan Berezenskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22451" target="_blank">DAT-22451</a></td>
+            <td>Warning message when using Hashicorp Extension and INFO level logging</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>obovsunivskyi</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22554" target="_blank">DAT-22554</a></td>
+            <td>QA: Custom script to install artifacts for Liquibase-pro-test</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Improvement</td>
+            <td>P5</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6574" target="_blank">PD-6574</a></td>
+            <td>Oracle :: Improve documented procedures to connect using Oracle Wallet</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Allissa Balint</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6830" target="_blank">PD-6830</a></td>
+            <td>Snapshot: UniqueConstraint removed from docs</td>
+            <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+            <td>Task</td>
+            <td>P5</td>
+            <td>Amber Williams</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22317" target="_blank">DAT-22317</a></td>
+            <td>QA :: Fix nightly-test.yml: missing liquibase-secure-*.zip when using liquibase-pro-tests branch</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Task</td>
+            <td>P4</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22782" target="_blank">DAT-22782</a></td>
+            <td>Maven status command ignores -Dliquibase.verbose=false</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Wesley Willard</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/DAT-22817" target="_blank">DAT-22817</a></td>
+            <td>SECURE: PCHKS: checks describe should work off checks-settings-file</td>
+            <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+            <td>Bug</td>
+            <td>P3</td>
+            <td>Unassigned</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6841" target="_blank">PD-6841</a></td>
+            <td>5.2 Investigate updated Policy Check descriptions</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Amber Williams</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6842" target="_blank">PD-6842</a></td>
+            <td>LLU Documentation updates</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+            <td>Task</td>
+            <td>P5</td>
+            <td>Amber Williams</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6962" target="_blank">PD-6962</a></td>
+            <td>Ensure that all links to Docker file downloads are correct</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Amber Williams</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6993" target="_blank">PD-6993</a></td>
+            <td>All checks have a Category and new Descriptions with Secure 5.2 release</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+            <td>Story</td>
+            <td>P5</td>
+            <td>Amber Williams</td>
+        </tr>
+<tr>
+            <td><a href="https://datical.atlassian.net/browse/PD-6844" target="_blank">PD-6844</a></td>
+            <td>5.2 Document the DBCL DBCLH filtering options</td>
+            <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">To Do</span></td>
+            <td>Task</td>
+            <td>P5</td>
+            <td>Allissa Balint</td>
+        </tr></tbody>
+        </table>
+    </details>
+
+<details class="ref-section">
+    <summary>Epics &amp; Initiatives (container tickets -- 85 total)</summary>
+    <p style="font-size:13px;color:#64748b;margin:8px 0;">These are organizational containers targeting Liquibase 5.2, listed for reference.</p>
+    <table class="items-table" style="margin-top:8px;">
+        <thead><tr><th>Key</th><th>Summary</th><th>Type</th><th>Status</th><th>Priority</th></tr></thead>
+        <tbody><tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-10067" target="_blank">DAT-10067</a></td>
+        <td>LR:: Pro QCs</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+        <td>P3</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-10198" target="_blank">DAT-10198</a></td>
+        <td>LR:: PRO: QC bugs and enhancements (5 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-11301" target="_blank">DAT-11301</a></td>
+        <td>LR:: MVN Parity :: tech debt and refactoring (1 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Conditioning</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-11918" target="_blank">DAT-11918</a></td>
+        <td>LR:: Flow (v2) (1 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-14459" target="_blank">DAT-14459</a></td>
+        <td>Better Package Management Experience</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+        <td>P3</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-14738" target="_blank">DAT-14738</a></td>
+        <td>Make Spring + Spring Boot support a first-class citizen</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-17012" target="_blank">DAT-17012</a></td>
+        <td>PRO :: Seamless Setup Onboarding :: Auto-build/ Auto-start</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-17027" target="_blank">DAT-17027</a></td>
+        <td>PRO :: QCs first gen :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-17661" target="_blank">DAT-17661</a></td>
+        <td>Faster time to value for pro users</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-18395" target="_blank">DAT-18395</a></td>
+        <td>PRO: Custom Policy Checks (Phase 2)</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P4</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-19126" target="_blank">DAT-19126</a></td>
+        <td>PChks: resource and event-based checks :: Parent Epic </td>
+        <td>Initiative</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-19737" target="_blank">DAT-19737</a></td>
+        <td>LR:: Bugs &amp; ERQ Office Hours (14 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-20977" target="_blank">DAT-20977</a></td>
+        <td>Policy Checks Execution Initiative (Performance, Failures &amp; Responses)</td>
+        <td>Initiative</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21004" target="_blank">DAT-21004</a></td>
+        <td>PolicyChecks- Conditional Skip Controls Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+        <td>P3</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21081" target="_blank">DAT-21081</a></td>
+        <td>PolicyChecksExecution- Regex Research epic</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Conditioning</span></td>
+        <td>P3</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21162" target="_blank">DAT-21162</a></td>
+        <td>Dev&amp;QA Run to fires</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21225" target="_blank">DAT-21225</a></td>
+        <td>Run to Fire and Operational :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21290" target="_blank">DAT-21290</a></td>
+        <td>PChks-MCP (ph 2) :: Custom check discovery and configuration (6 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+        <td>P3</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21305" target="_blank">DAT-21305</a></td>
+        <td>Policy Checks Init - Creation and Config</td>
+        <td>Initiative</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P3</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21322" target="_blank">DAT-21322</a></td>
+        <td>PChks - PII Checks (phase 2) -per topic checks and other enhancements (8 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+        <td>P3</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21323" target="_blank">DAT-21323</a></td>
+        <td>PChks - shipping and pkging checks for immediate use (2 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+        <td>P4</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21325" target="_blank">DAT-21325</a></td>
+        <td>Policy Checks Content Init</td>
+        <td>Initiative</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P3</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21354" target="_blank">DAT-21354</a></td>
+        <td>Long Running Work Initiative</td>
+        <td>Initiative</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21355" target="_blank">DAT-21355</a></td>
+        <td>Customer Issues :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21356" target="_blank">DAT-21356</a></td>
+        <td>QA Issues :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21357" target="_blank">DAT-21357</a></td>
+        <td>TechDebt :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21363" target="_blank">DAT-21363</a></td>
+        <td>Legacy Capabilities Initiative</td>
+        <td>Initiative</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P4</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21365" target="_blank">DAT-21365</a></td>
+        <td>Flows :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21366" target="_blank">DAT-21366</a></td>
+        <td>Maven :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21367" target="_blank">DAT-21367</a></td>
+        <td>Spring :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21369" target="_blank">DAT-21369</a></td>
+        <td>Policy Checks (GenWork) :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21370" target="_blank">DAT-21370</a></td>
+        <td>Policy Checks: bugs and minor enhancements (2 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21371" target="_blank">DAT-21371</a></td>
+        <td>Policy Checks MCP :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21377" target="_blank">DAT-21377</a></td>
+        <td>Liquibase Secure 5.2 - Release Scope (Scoping In Progress)</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21382" target="_blank">DAT-21382</a></td>
+        <td>Policy Checks Content :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P3</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21383" target="_blank">DAT-21383</a></td>
+        <td>Policy Checks Execution :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21385" target="_blank">DAT-21385</a></td>
+        <td>NonCustomer Issues :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21414" target="_blank">DAT-21414</a></td>
+        <td>5.0 Leftovers :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21416" target="_blank">DAT-21416</a></td>
+        <td>Security/CVE Issues</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21482" target="_blank">DAT-21482</a></td>
+        <td>Liquibase License Tracking :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+        <td>P3</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21483" target="_blank">DAT-21483</a></td>
+        <td>Liquibase License Tracking - Phase 3 (38 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P3</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21548" target="_blank">DAT-21548</a></td>
+        <td>Liquibase License Tracking - Phase 4</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P3</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21654" target="_blank">DAT-21654</a></td>
+        <td>PolicyChecksExecution - Performance Part 2 (3 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Discovery</span></td>
+        <td>P4</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21711" target="_blank">DAT-21711</a></td>
+        <td>Liquibase Secure 6.0 - Release Scope (Scoping in Progress)</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-21806" target="_blank">DAT-21806</a></td>
+        <td>Spring + Spring Boot work (phase 2)</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P3</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-8816" target="_blank">DAT-8816</a></td>
+        <td>LR:: PRO: Customer Bugs</td>
+        <td>Epic</td>
+        <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+        <td>P2</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-8978" target="_blank">DAT-8978</a></td>
+        <td>LR:: LB NonCustomer Bugs and minor enhancements</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P3</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/DAT-9006" target="_blank">DAT-9006</a></td>
+        <td>LR:: QC: unparseable SQL presentation issues</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1285" target="_blank">INT-1285</a></td>
+        <td>MongoDB :: Rest of Database Inspection Commands (20 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1399" target="_blank">INT-1399</a></td>
+        <td>LR :: Interop Bug Bucket (8 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1495" target="_blank">INT-1495</a></td>
+        <td>Improve troubleshoot-ability of key Liquibase Features</td>
+        <td>Initiative</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1497" target="_blank">INT-1497</a></td>
+        <td>Improve Enterprise-scale ruggedness of key Liquibase Features</td>
+        <td>Initiative</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1502" target="_blank">INT-1502</a></td>
+        <td>Enterprise-scale Ruggedness :: Changelog generation :: Changelog / object dependency sequencing and output handling (51 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1541" target="_blank">INT-1541</a></td>
+        <td>LR :: Snowflake :: Test Debt :: Cover Snowflake objects shipped to the BlackRock with automated tests in liquibase-pro-tests (1 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1638" target="_blank">INT-1638</a></td>
+        <td>MongoDB :: Net New Feature Additions</td>
+        <td>Initiative</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1639" target="_blank">INT-1639</a></td>
+        <td>Bucket :: Interop Team Operational Tracking Bucket Epics</td>
+        <td>Initiative</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1641" target="_blank">INT-1641</a></td>
+        <td>Bucket :: Engineering and Tech Debt Epics</td>
+        <td>Initiative</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1642" target="_blank">INT-1642</a></td>
+        <td>Databricks :: Net New Feature Additions</td>
+        <td>Initiative</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1643" target="_blank">INT-1643</a></td>
+        <td>Couchbase :: Net New Feature Additions</td>
+        <td>Initiative</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1644" target="_blank">INT-1644</a></td>
+        <td>Cassandra :: New New Feature Additions</td>
+        <td>Initiative</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1648" target="_blank">INT-1648</a></td>
+        <td>Enterprise-scale Ruggedness :: 5.1 Snapshot Engine Improvements :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1649" target="_blank">INT-1649</a></td>
+        <td>Troubleshoot-ability :: Parent Epic :: Visibility Improvement Projects :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#22c55e;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Done</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1651" target="_blank">INT-1651</a></td>
+        <td>LR :: Enterprise-scale Ruggedness :: Phase x :: Future Improvements :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1654" target="_blank">INT-1654</a></td>
+        <td>MongoDB :: Backlog of improvement projects :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1655" target="_blank">INT-1655</a></td>
+        <td>LR :: Platform-specific Enhancement Omnibuses :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1658" target="_blank">INT-1658</a></td>
+        <td>LR :: Interop Team Operational Tracking Bucket Epics :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1659" target="_blank">INT-1659</a></td>
+        <td>Databricks :: Backlog of improvement projects :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1661" target="_blank">INT-1661</a></td>
+        <td>Cassandra :: Backlog of improvement projects :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1669" target="_blank">INT-1669</a></td>
+        <td>Cassandra :: Support of Cassandra Clones (2 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1681" target="_blank">INT-1681</a></td>
+        <td>Snowflake :: Net New Feature Additions</td>
+        <td>Initiative</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1682" target="_blank">INT-1682</a></td>
+        <td>LR :: Snowflake :: Backlog of improvement projects :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1683" target="_blank">INT-1683</a></td>
+        <td>LR :: Snowflake :: Tech Debt (2 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1684" target="_blank">INT-1684</a></td>
+        <td>LR :: Engineering and Tech Debt Epics :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1691" target="_blank">INT-1691</a></td>
+        <td>Enterprise-scale Ruggedness :: 5.2 Generate Changelog Improvements :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1692" target="_blank">INT-1692</a></td>
+        <td>Dynamo :: Backlog of improvement projects :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1693" target="_blank">INT-1693</a></td>
+        <td>Dynamo :: Net New Feature Additions</td>
+        <td>Initiative</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1694" target="_blank">INT-1694</a></td>
+        <td>Teradata :: Improve Secure Feature Support + Native Executor (20 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1699" target="_blank">INT-1699</a></td>
+        <td>Teradata :: Backlog of improvement projects :: Parent Epic</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1701" target="_blank">INT-1701</a></td>
+        <td>DynamoDB :: Transaction support (12 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1702" target="_blank">INT-1702</a></td>
+        <td>Databricks :: Secure support of Lakebase  (3 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1870" target="_blank">INT-1870</a></td>
+        <td>Snowflake :: Deferred 5.1 Bugs (17 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1871" target="_blank">INT-1871</a></td>
+        <td>Enterprise-scale Ruggedness :: Snapshot Engine II :: 5.1.1 and 5.2 Batch of Fixes (4 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Development</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1896" target="_blank">INT-1896</a></td>
+        <td>Terradata :: Authentication Mechanisms</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-1911" target="_blank">INT-1911</a></td>
+        <td>LR :: Troubleshoot-ability :: Error Messaging Bucket (1 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#9ca3af;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Backlog</span></td>
+        <td>P5</td>
+    </tr>
+<tr>
+        <td><a href="https://datical.atlassian.net/browse/INT-594" target="_blank">INT-594</a></td>
+        <td>LR :: Tech Debt :: Test and Test Harness Improvements Omnibus (1 children)</td>
+        <td>Epic</td>
+        <td><span style="background:#3b82f6;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;white-space:nowrap;">Active</span></td>
+        <td>P5</td>
+    </tr></tbody>
+    </table>
+</details>
+
+</div>
+
+<script>
+new Chart(document.getElementById('phaseChart'), {
+    type: 'doughnut',
+    data: { labels: ["Completed", "In Progress", "In QA", "Not Started", "Other"], datasets: [{ data: [147, 70, 22, 26, 4], backgroundColor: ["#22c55e", "#3b82f6", "#f59e0b", "#9ca3af", "#8b5cf6"], borderWidth: 2, borderColor: '#fff' }] },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'right', labels: { font: { size: 12 }, padding: 12 } },
+            tooltip: { callbacks: { label: function(c) { return c.label + ': ' + c.raw + ' (' + (c.raw/269*100).toFixed(1) + '%)'; } } }
+        },
+        cutout: '55%'
+    },
+    plugins: [{
+        id: 'centerText',
+        beforeDraw: function(chart) {
+            const ctx = chart.ctx;
+            const w = chart.chartArea.right - chart.chartArea.left;
+            const h = chart.chartArea.bottom - chart.chartArea.top;
+            const cx = chart.chartArea.left + w / 2;
+            const cy = chart.chartArea.top + h / 2;
+            ctx.save();
+            ctx.font = 'bold 28px -apple-system, sans-serif';
+            ctx.fillStyle = '#1e293b';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('269', cx, cy - 8);
+            ctx.font = '12px -apple-system, sans-serif';
+            ctx.fillStyle = '#64748b';
+            ctx.fillText('total', cx, cy + 14);
+            ctx.restore();
+        }
+    }]
+});
+
+new Chart(document.getElementById('statusChart'), {
+    type: 'bar',
+    data: { labels: ["Done", "Resolved", "Active", "Code Review", "Development", "Ready to Merge", "Ready for Test", "Test", "Backlog", "Ready to Size", "Conditioning", "Discovery", "Review", "To Do"], datasets: [{ data: [131, 16, 41, 12, 9, 8, 12, 10, 13, 6, 5, 2, 3, 1], backgroundColor: ["#22c55e", "#22c55e", "#3b82f6", "#3b82f6", "#3b82f6", "#3b82f6", "#f59e0b", "#f59e0b", "#9ca3af", "#9ca3af", "#9ca3af", "#9ca3af", "#8b5cf6", "#8b5cf6"], borderRadius: 4, barThickness: 22 }] },
+    options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, grid: { color: '#f1f5f9' } }, y: { grid: { display: false } } }
+    }
+});
+
+new Chart(document.getElementById('typeChart'), {
+    type: 'pie',
+    data: { labels: ["Story", "Bug", "Task", "Improvement"], datasets: [{ data: [133, 120, 14, 2], backgroundColor: ["#3b82f6", "#ef4444", "#8b5cf6", "#10b981"], borderWidth: 2, borderColor: '#fff' }] },
+    options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+            legend: { position: 'right', labels: { font: { size: 12 }, padding: 12 } },
+            tooltip: { callbacks: { label: function(c) { return c.label + ': ' + c.raw + ' (' + (c.raw/269*100).toFixed(1) + '%)'; } } }
+        }
+    }
+});
+
+new Chart(document.getElementById('priorityChart'), {
+    type: 'bar',
+    data: { labels: ["P2 (P2 - High)", "P3 (P3 - Medium)", "P4 (P4 - Low)", "P5 (P5)"], datasets: [{ data: [14, 144, 30, 81], backgroundColor: ["#f97316", "#eab308", "#22c55e", "#6b7280"], borderRadius: 4, barThickness: 28 }] },
+    options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { beginAtZero: true, grid: { color: '#f1f5f9' } }, y: { grid: { display: false } } }
+    }
+});
+</script>
+</body>
+</html>

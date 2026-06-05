@@ -1,0 +1,32 @@
+We are going to add a third tab to the interface
+This new tab will be called "Sprints"
+Neither the "Overview" nor the "Progress" tab will change based on this work
+
+The left nav will stay the same 
+The data will be enhanced by retrieving the value of the "Sprint" parameter of the work tickets
+The "Sprint" value will not be displayed on these pages, but will be saved so there is no extra load time when switching tabs
+
+On the "Sprints" tab, we will be using a tabular display of the data
+
+The rows will be organized so that the left-most column will be listed:
+Initiaives will be in bold blue text
+Parent Epics will be orange text
+Work Epics will be purple text
+The work tickets for the work epic will then be listed
+
+The columns will be based on the "Sprint" value of the Work Tickets that has been retireved
+There will be exactly one column per "Sprint" value found in the retrieved data
+There will not be extra columns for gaps in sprint numbering
+There will not be sorting of columns or rows
+For each work ticket row, the column with the matching Sprint value will be colored green for the values of "Sprint" found on that ticket
+For each work ticket row, the column background will be a light gray shade unless it is a matching value
+
+The ticket number should be clickable with a hyperlink back to Jira regardless of the type of ticket
+
+When switching tabs:
+When the user switches to the Progress tab from the Overview tab, the data already pulled based on left nave pane will be displayed in the new tab without requerying Jira
+When the user switches to the Overview tab from the Progress tab, the data already pulled based on left nave pane will be displayed in the new tab without requerying Jira
+
+Changing the left nav information:
+changes the data and will refresh the display of whichiver tab the user is currently viewing 
+the user can then switch tabs as desired moving forward

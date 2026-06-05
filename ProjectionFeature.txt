@@ -1,0 +1,29 @@
+We are going to add a new tab to the interface
+This new tab will be called "Projection"
+No other tab will change based on this work
+
+The left nav will stay the same 
+The display work will be done using the saved data so there is no extra load time when switching tabs
+
+The "Projection" tab will display an estimated remaining number of sprints required to complete work for the "Target Version" and "Project" values in the left nav
+
+This projection will be based on an assumed rate of closure of work tickets in prior sprints 
+The rate of closure will be calcuated in two ways
+The first way will be based on the average number of tickets closed per sprint (having a status of "Done" or "Resolved") in a defined range of prior sprints
+Thus the projected number of remaining sprints would be displayed as the number of remaining tickets with the matching "Target Version" that are not closed - divided by the average number of tickets closed per sprint in the defined range of prior sprints
+
+
+The second way will be based on an average number of story points closed per sprint using the "Story Points - Total" field (`customfield_10004`) for Work Tickets in a defined range of prior sprints
+Thus the projected number of remaining sprints would be the sum of the "Story Points - Total" value of remaining tickets with the matching "Target Version" that are not closed - divided by the per-sprint average of the sum of the "Story Points - Total" field in closed tickets in the defined range of prior sprints
+
+There will be a small configuration panel on the page that allows the user to set the start sprint and end sprint for the range of prior sprints - these fields are user editable. If either or both of these are modified by the user, then the value should be highlighted red until it is reset
+This panel will also display the velocity values currently in use
+In this control pane, there will be a "Recalculate Velocity" button that will recalculate the velocity values based on the provided start / end sprint
+There will be a "Reset Values" button that returns the start and end sprint fields to their prior values
+All four values (start sprint, end sprint, closed ticket velocity, closed point velocity) will be saved in a text (properties type) file in the working directory of this application called VelocityCache.properties
+This is the same directory as it reads its config.properties file from
+This file will be updated only when the user clicks the "Recalculate Velocity" button
+This file should be sophisticated enough to store the projects to which the velocity is applicable
+
+There should be the capability to display and store the information for more than one Jira project based on saved velocity calculations
+However, the sprint projection will only display the projection for projects and target versions selected in the left nav
